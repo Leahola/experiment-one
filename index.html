@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推定同意语言实验模拟</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f5f5f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .screen {
+    max-width: 420px;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.75rem 1.25rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .phase { display: none; }
+  .phase.active { display: block; }
+
+  .phone-frame {
+    background: #f5f5f0;
+    border: 1px solid #e0e0d8;
+    border-radius: 16px;
+    padding: 1rem;
+    margin: 0.75rem 0;
+  }
+  .phone-frame.compact { padding: 0.75rem 1rem; margin: 0 0 1.25rem; }
+  .phone-header {
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e0e0d8;
+    margin-bottom: 10px;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #B5D4F4;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: #0C447C; flex-shrink: 0;
+  }
+  .contact-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+  .contact-sub { font-size: 11px; color: #888; }
+  .bubble {
+    border-radius: 14px 14px 4px 14px;
+    padding: 8px 12px;
+    font-size: 13px; line-height: 1.6;
+    max-width: 88%;
+    background: #ffffff;
+    border: 1px solid #e0e0d8;
+    color: #1a1a1a;
+    white-space: pre-line;
+  }
+  .bubble-time { font-size: 10px; color: #aaa; padding: 0 2px; margin-bottom: 3px; }
+  .reminder-label {
+    font-size: 11px; color: #888;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .question-block { margin: 1.1rem 0; }
+  .q-label { font-size: 14px; color: #1a1a1a; margin-bottom: 10px; line-height: 1.5; }
+  .q-label strong { font-weight: 600; }
+
+  .radio-scale { display: flex; flex-direction: column; gap: 6px; }
+  .scale-ends-row {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: #888;
+    padding: 0 2px;
+  }
+  .radio-dots {
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 2px;
+  }
+  .radio-dot-wrap {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3px; flex: 1;
+  }
+  .radio-dot-wrap input[type=radio] { display: none; }
+  .dot-label { font-size: 11px; color: #888; }
+  .dot-circle {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    font-size: 12px; color: #ccc;
+    user-select: none;
+  }
+  .radio-dot-wrap input[type=radio]:checked + .dot-circle {
+    background: #378ADD;
+    border-color: #378ADD;
+    color: #fff;
+  }
+  .dot-circle:hover {
+    border-color: #378ADD;
+    background: #E6F1FB;
+    color: #378ADD;
+  }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    color: #888; text-transform: uppercase;
+    margin: 1.25rem 0 0.75rem;
+    border-top: 1px solid #ebebeb;
+    padding-top: 0.75rem;
+  }
+
+  .btn {
+    display: block; width: 100%; padding: 12px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    color: #1a1a1a; margin-top: 1.25rem;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: #f5f5f0; }
+  .btn.primary {
+    background: #378ADD; color: #fff; border-color: transparent;
+  }
+  .btn.primary:hover { background: #185FA5; }
+
+  .condition-badge {
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 6px;
+    background: #f5f5f0;
+    border: 1px solid #e0e0d8;
+    color: #666;
+    display: inline-block; margin-bottom: 0.75rem;
+  }
+  .intro-text {
+    font-size: 14px; color: #555; line-height: 1.7; margin-bottom: 1rem;
+  }
+  .result-card {
+    background: #f5f5f0;
+    border: 1px solid #e0e0d8;
+    border-radius: 12px;
+    padding: 1rem 1.25rem; margin: 0.75rem 0;
+  }
+  .result-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 5px 0; font-size: 14px;
+  }
+  .result-row:not(:last-child) { border-bottom: 1px solid #e0e0d8; }
+  .result-label { color: #666; }
+  .result-val { font-weight: 500; color: #1a1a1a; }
+  .bar-wrap { margin-top: 3px; height: 3px; background: #e0e0d8; border-radius: 2px; }
+  .bar-fill { height: 100%; border-radius: 2px; background: #378ADD; transition: width 0.6s ease; }
+  .prediction-box {
+    margin-top: 1rem; padding: 0.875rem 1rem;
+    border-radius: 8px;
+    background: #f5f5f0;
+    border: 1px solid #e0e0d8;
+    font-size: 13px; line-height: 1.7; color: #555;
+  }
+  .error-msg {
+    font-size: 12px; color: #c0392b;
+    margin-top: 0.5rem; display: none;
+  }
+  .page-title {
+    font-size: 16px; font-weight: 500; color: #1a1a1a;
+    margin-bottom: 0.5rem;
+  }
+  .page-subtitle {
+    font-size: 12px; color: #aaa; margin-bottom: 1.25rem;
+  }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <div class="phase active" id="phase-intro">
+    <div class="page-title">推定同意语言实验</div>
+    <div class="page-subtitle">大数据营销课程 · 文献研究3a模拟</div>
+    <p class="intro-text">这是一个模拟实验，还原了论文研究3a的实验流程。你将被随机分配到六个条件之一，就像真实受试者一样。</p>
+    <p class="intro-text">请想象自己是一位患者，即将去看家庭医生史密斯医生的门诊。</p>
+    <button class="btn primary" onclick="startExperiment()">开始实验 →</button>
+  </div>
+
+  <div class="phase" id="phase-message">
+    <div id="condition-display" class="condition-badge"></div>
+    <p style="font-size: 13px; color: #888; margin-bottom: 0.5rem;">请仔细阅读以下短信：</p>
+    <div class="phone-frame">
+      <div class="phone-header">
+        <div class="avatar">SS</div>
+        <div>
+          <div class="contact-name">史密斯医生诊所</div>
+          <div class="contact-sub">今天 9:08</div>
+        </div>
+      </div>
+      <div class="bubble-time">上午 9:08</div>
+      <div class="bubble" id="msg-bubble-main"></div>
+    </div>
+    <button class="btn" onclick="goToSurvey()">我已读完，开始作答 →</button>
+  </div>
+
+  <div class="phase" id="phase-survey">
+    <div id="condition-display-survey" class="condition-badge"></div>
+    <div class="reminder-label">
+      <i class="ti ti-message" aria-hidden="true" style="font-size:13px"></i>
+      你收到的短信（可随时回看）
+    </div>
+    <div class="phone-frame compact">
+      <div class="phone-header">
+        <div class="avatar">SS</div>
+        <div>
+          <div class="contact-name">史密斯医生诊所</div>
+          <div class="contact-sub">今天 9:08</div>
+        </div>
+      </div>
+      <div class="bubble" id="msg-bubble-reminder"></div>
+    </div>
+
+    <p style="font-size: 13px; color: #888; margin-bottom: 0.5rem;">根据你看到的短信，回答以下问题（1=完全不，7=非常）：</p>
+
+    <div id="mediator-block"></div>
+
+    <div class="section-label">行为意向</div>
+    <div class="question-block">
+      <div class="q-label">这条消息在多大程度上让你<strong>想去</strong>接种流感疫苗？</div>
+      <div class="radio-scale">
+        <div class="scale-ends-row"><span>完全不想</span><span>非常想</span></div>
+        <div class="radio-dots" id="scale-int1"></div>
+      </div>
+    </div>
+    <div class="question-block">
+      <div class="q-label">这条消息在多大程度上让你<strong>打算</strong>去接种流感疫苗？</div>
+      <div class="radio-scale">
+        <div class="scale-ends-row"><span>完全不打算</span><span>非常打算</span></div>
+        <div class="radio-dots" id="scale-int2"></div>
+      </div>
+    </div>
+
+    <div class="section-label">操纵检验</div>
+    <div class="question-block">
+      <div class="q-label">这条消息似乎假定我希望遵循流感疫苗建议。</div>
+      <div class="radio-scale">
+        <div class="scale-ends-row"><span>完全不同意</span><span>完全同意</span></div>
+        <div class="radio-dots" id="scale-man1"></div>
+      </div>
+    </div>
+    <div class="question-block">
+      <div class="q-label">我感觉这条消息假设我已经打算接种流感疫苗。</div>
+      <div class="radio-scale">
+        <div class="scale-ends-row"><span>完全不同意</span><span>完全同意</span></div>
+        <div class="radio-dots" id="scale-man2"></div>
+      </div>
+    </div>
+    <div class="question-block">
+      <div class="q-label">我感觉这条消息暗示接种流感疫苗是我的默认行为。</div>
+      <div class="radio-scale">
+        <div class="scale-ends-row"><span>完全不同意</span><span>完全同意</span></div>
+        <div class="radio-dots" id="scale-man3"></div>
+      </div>
+    </div>
+
+    <p class="error-msg" id="error-msg">⚠️ 请完成所有题目后再提交。</p>
+    <button class="btn primary" id="submit-btn" onclick="showResults()">提交并查看结果 →</button>
+  </div>
+
+  <div class="phase" id="phase-results">
+    <p style="font-size: 14px; color: #555; margin-bottom: 1rem; line-height: 1.6;">作答完成！以下是你的得分以及论文结论的对照解读。</p>
+    <div id="condition-reveal" class="condition-badge"></div>
+    <div class="result-card" id="results-display"></div>
+    <div id="paper-prediction" class="prediction-box"></div>
+    <button class="btn" onclick="resetExperiment()" style="margin-top: 1rem;">重新参与实验 →</button>
+  </div>
+
+</div>
+
+<script>
+const conditions = [
+  { lang: 'presumed', mediator: 'endorsement', langLabel: '推定同意语言', medLabel: '感知背书' },
+  { lang: 'presumed', mediator: 'ownership',   langLabel: '推定同意语言', medLabel: '心理拥有感' },
+  { lang: 'presumed', mediator: 'ease',        langLabel: '推定同意语言', medLabel: '感知便利性' },
+  { lang: 'explicit', mediator: 'endorsement', langLabel: '明确同意语言', medLabel: '感知背书' },
+  { lang: 'explicit', mediator: 'ownership',   langLabel: '明确同意语言', medLabel: '心理拥有感' },
+  { lang: 'explicit', mediator: 'ease',        langLabel: '明确同意语言', medLabel: '感知便利性' },
+];
+const presumedMsgs = [
+  '您好，这是关于您即将到来的预约提醒。\n\n您的流感疫苗刚刚已为您准备好了。\n\n祝好，\n史密斯医生',
+  '您好，这是关于您即将到来的预约提醒。\n\n您的流感疫苗正在等待您。\n\n祝好，\n史密斯医生',
+];
+const explicitMsgs = [
+  '您好，这是关于您即将到来的预约提醒。\n\n您可以决定是否在诊所接种流感疫苗。\n\n祝好，\n史密斯医生',
+  '您好，这是关于您即将到来的预约提醒。\n\n您可以选择是否在诊所接种流感疫苗。\n\n祝好，\n史密斯医生',
+];
+const mediatorQuestions = {
+  endorsement: [
+    { id: 'med1', q: '这条消息在多大程度上让你感觉接种流感疫苗是<strong>医生的推荐</strong>？', lo: '完全不是', hi: '非常是' },
+    { id: 'med2', q: '这条消息在多大程度上让你感觉<strong>医生建议你</strong>接种流感疫苗？', lo: '完全不是', hi: '非常是' },
+  ],
+  ownership: [
+    { id: 'med1', q: '这条消息在多大程度上让你感觉这支流感疫苗<strong>是你的</strong>？', lo: '完全不是', hi: '非常是' },
+    { id: 'med2', q: '这条消息在多大程度上让你感觉你<strong>拥有</strong>这支流感疫苗？', lo: '完全不是', hi: '非常是' },
+  ],
+  ease: [
+    { id: 'med1', q: '这条消息在多大程度上让你感觉接种流感疫苗很<strong>容易</strong>？', lo: '完全不是', hi: '非常是' },
+    { id: 'med2', q: '这条消息在多大程度上让你感觉接种流感疫苗很<strong>方便</strong>？', lo: '完全不是', hi: '非常是' },
+  ],
+};
+
+let currentCondition = null;
+let currentMsg = '';
+
+function buildScale(containerId, name) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (let v = 1; v <= 7; v++) {
+    const div = document.createElement('div');
+    div.className = 'radio-dot-wrap';
+    div.innerHTML = '<input type="radio" name="' + name + '" id="' + name + '-' + v + '" value="' + v + '"><label class="dot-circle" for="' + name + '-' + v + '">' + v + '</label><span class="dot-label">' + v + '</span>';
+    wrap.appendChild(div);
+  }
+}
+
+function getRadioVal(name) {
+  const el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? parseInt(el.value) : null;
+}
+
+function startExperiment() {
+  const idx = Math.floor(Math.random() * 6);
+  currentCondition = conditions[idx];
+  const msgs = currentCondition.lang === 'presumed' ? presumedMsgs : explicitMsgs;
+  currentMsg = msgs[Math.floor(Math.random() * msgs.length)];
+  document.getElementById('msg-bubble-main').textContent = currentMsg;
+  document.getElementById('condition-display').textContent = '条件：' + currentCondition.langLabel + ' × ' + currentCondition.medLabel;
+  showPhase('phase-message');
+}
+
+function goToSurvey() {
+  document.getElementById('msg-bubble-reminder').textContent = currentMsg;
+  document.getElementById('condition-display-survey').textContent = '条件：' + currentCondition.langLabel + ' × ' + currentCondition.medLabel;
+  const qs = mediatorQuestions[currentCondition.mediator];
+  let html = '<div class="section-label">' + currentCondition.medLabel + '</div>';
+  qs.forEach(function(q) {
+    html += '<div class="question-block"><div class="q-label">' + q.q + '</div><div class="radio-scale"><div class="scale-ends-row"><span>' + q.lo + '</span><span>' + q.hi + '</span></div><div class="radio-dots" id="scale-' + q.id + '"></div></div></div>';
+  });
+  document.getElementById('mediator-block').innerHTML = html;
+  qs.forEach(function(q) { buildScale('scale-' + q.id, q.id); });
+  buildScale('scale-int1', 'int1');
+  buildScale('scale-int2', 'int2');
+  buildScale('scale-man1', 'man1');
+  buildScale('scale-man2', 'man2');
+  buildScale('scale-man3', 'man3');
+  showPhase('phase-survey');
+}
+
+function showResults() {
+  const required = ['med1','med2','int1','int2','man1','man2','man3'];
+  for (var i = 0; i < required.length; i++) {
+    if (getRadioVal(required[i]) === null) {
+      document.getElementById('error-msg').style.display = 'block';
+      return;
+    }
+  }
+  document.getElementById('error-msg').style.display = 'none';
+  const med1 = getRadioVal('med1'), med2 = getRadioVal('med2');
+  const int1 = getRadioVal('int1'), int2 = getRadioVal('int2');
+  const man1 = getRadioVal('man1'), man2 = getRadioVal('man2'), man3 = getRadioVal('man3');
+  const medScore = ((med1 + med2) / 2).toFixed(1);
+  const intentScore = ((int1 + int2) / 2).toFixed(1);
+  const manipScore = ((man1 + man2 + man3) / 3).toFixed(1);
+  document.getElementById('condition-reveal').textContent = '你的条件：' + currentCondition.langLabel + ' × ' + currentCondition.medLabel;
+  document.getElementById('results-display').innerHTML =
+    '<div class="result-row"><span class="result-label">' + currentCondition.medLabel + '</span><span class="result-val">' + medScore + ' / 7</span></div>' +
+    '<div class="bar-wrap"><div class="bar-fill" style="width:' + Math.round(medScore/7*100) + '%"></div></div>' +
+    '<div class="result-row" style="margin-top:8px"><span class="result-label">行为意向</span><span class="result-val">' + intentScore + ' / 7</span></div>' +
+    '<div class="bar-wrap"><div class="bar-fill" style="width:' + Math.round(intentScore/7*100) + '%"></div></div>' +
+    '<div class="result-row" style="margin-top:8px"><span class="result-label">操纵检验</span><span class="result-val">' + manipScore + ' / 7</span></div>' +
+    '<div class="bar-wrap"><div class="bar-fill" style="width:' + Math.round(manipScore/7*100) + '%"></div></div>';
+  let p = '';
+  if (currentCondition.lang === 'presumed') {
+    p = '你被分配到了<strong>推定同意语言</strong>组。论文中该组操纵检验均值约5.68，说明这类语言能让人强烈感知到"默认同意"的信号。';
+    if (currentCondition.mediator === 'endorsement') p += '<br><br>你测量的是<strong>感知背书</strong>——论文发现的最强路径。推定组均值4.69，明确组3.03，差距最大。';
+    else if (currentCondition.mediator === 'ownership') p += '<br><br>你测量的是<strong>心理拥有感</strong>。有效但弱于感知背书。推定组均值4.33，明确组3.77。';
+    else p += '<br><br>你测量的是<strong>感知便利性</strong>。效果最不稳定，在研究3b中甚至不显著。推定组均值5.77，明确组5.21。';
+  } else {
+    p = '你被分配到了<strong>明确同意语言</strong>组（对照组）。论文中该组操纵检验均值约2.85，感知推定同意程度较低。';
+    if (currentCondition.mediator === 'endorsement') p += '<br><br>你测量的是<strong>感知背书</strong>。明确语言下背书感知较弱，论文均值约3.03。';
+    else if (currentCondition.mediator === 'ownership') p += '<br><br>你测量的是<strong>心理拥有感</strong>。明确语言下拥有感较弱，论文均值约3.77。';
+    else p += '<br><br>你测量的是<strong>感知便利性</strong>。明确语言下便利性感知略低，论文均值约5.21。';
+  }
+  document.getElementById('paper-prediction').innerHTML = p;
+  showPhase('phase-results');
+}
+
+function resetExperiment() { showPhase('phase-intro'); }
+
+function showPhase(id) {
+  document.querySelectorAll('.phase').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
