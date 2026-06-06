@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>推定同意语言实验模拟</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -26,52 +25,154 @@
   }
   .phase { display: none; }
   .phase.active { display: block; }
-  .phone-frame {
-    background: #f5f5f0;
-    border: 1px solid #e0e0d8;
-    border-radius: 16px;
-    padding: 1rem;
+
+  /* iOS-style phone */
+  .ios-phone {
+    background: #fff;
+    border: 1px solid #d1d1d6;
+    border-radius: 12px;
+    overflow: hidden;
     margin: 0.75rem 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
   }
-  .phone-frame.compact { padding: 0.75rem 1rem; margin: 0 0 1.25rem; }
-  .phone-header {
-    display: flex; align-items: center; gap: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #e0e0d8;
-    margin-bottom: 10px;
+  .ios-phone.compact { margin: 0 0 1.25rem; }
+  .ios-status-bar {
+    background: #f2f2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: #1c1c1e;
+    font-weight: 500;
+    border-bottom: 0.5px solid #d1d1d6;
   }
-  .avatar {
-    width: 32px; height: 32px; border-radius: 50%;
+  .ios-status-left { display: flex; align-items: center; gap: 2px; }
+  .ios-status-right { display: flex; align-items: center; gap: 4px; font-size: 10px; }
+  .ios-nav {
+    background: #f2f2f7;
+    border-bottom: 0.5px solid #d1d1d6;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ios-nav-back {
+    color: #007AFF;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .ios-nav-back::before {
+    content: "‹";
+    font-size: 18px;
+    line-height: 1;
+    margin-top: -1px;
+  }
+  .ios-nav-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ios-nav-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
     background: #B5D4F4;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 500; color: #0C447C; flex-shrink: 0;
+    font-size: 10px; font-weight: 600; color: #0C447C;
+    margin-bottom: 1px;
   }
-  .contact-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
-  .contact-sub { font-size: 11px; color: #888; }
-  .bubble {
-    border-radius: 14px 14px 4px 14px;
+  .ios-nav-name { font-size: 12px; font-weight: 600; color: #1c1c1e; }
+  .ios-nav-detail { color: #007AFF; font-size: 13px; }
+  .ios-messages {
+    background: #fff;
+    padding: 12px;
+    min-height: 120px;
+  }
+  .ios-msg-time {
+    text-align: center;
+    font-size: 11px;
+    color: #8e8e93;
+    margin-bottom: 8px;
+  }
+  .ios-bubble-wrap { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+  .ios-bubble-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #B5D4F4;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 600; color: #0C447C;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .ios-bubble {
+    background: #e9e9eb;
+    border-radius: 18px 18px 18px 4px;
     padding: 8px 12px;
-    font-size: 13px; line-height: 1.6;
-    max-width: 88%;
-    background: #ffffff;
-    border: 1px solid #e0e0d8;
-    color: #1a1a1a;
-    white-space: pre-line;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #1c1c1e;
+    max-width: 82%;
   }
-  .bubble-time { font-size: 10px; color: #aaa; padding: 0 2px; margin-bottom: 3px; }
+  .ios-bubble .en { color: #1c1c1e; }
+  .ios-bubble .zh {
+    color: #555;
+    font-size: 12px;
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 0.5px solid #ccc;
+    line-height: 1.5;
+  }
+  .ios-bubble .greeting { margin-bottom: 6px; }
+  .ios-bubble .appt { margin-bottom: 6px; color: #555; font-size: 12px; }
+  .ios-bubble .key-en { font-weight: 500; }
+  .ios-bubble .key-zh { color: #1c1c1e; font-weight: 500; }
+  .ios-bubble .sign { margin-top: 6px; color: #555; font-size: 12px; }
+  .ios-input-bar {
+    background: #f2f2f7;
+    border-top: 0.5px solid #d1d1d6;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ios-camera-btn {
+    width: 26px; height: 26px;
+    background: #fff;
+    border: 1px solid #d1d1d6;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #8e8e93;
+    flex-shrink: 0;
+  }
+  .ios-text-input {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #d1d1d6;
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+  .ios-send-btn {
+    color: #007AFF;
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
   .reminder-label {
     font-size: 11px; color: #888;
     margin-bottom: 4px;
     display: flex; align-items: center; gap: 4px;
   }
+
+  /* Survey */
   .question-block { margin: 1.1rem 0; }
   .q-label { font-size: 14px; color: #1a1a1a; margin-bottom: 10px; line-height: 1.5; }
   .q-label strong { font-weight: 600; }
   .radio-scale { display: flex; flex-direction: column; gap: 4px; }
   .scale-ends-row {
     display: flex; justify-content: space-between;
-    font-size: 11px; color: #888;
-    padding: 0 2px;
+    font-size: 11px; color: #888; padding: 0 2px;
   }
   .radio-dots {
     display: flex; justify-content: space-between;
@@ -82,60 +183,46 @@
     align-items: center; gap: 2px; flex: 1;
   }
   .radio-dot-wrap input[type=radio] { display: none; }
-  .neutral-label {
-    font-size: 10px; color: #aaa; height: 14px; line-height: 14px;
-  }
+  .neutral-label { font-size: 10px; color: #aaa; height: 14px; line-height: 14px; }
   .dot-circle {
     width: 30px; height: 30px; border-radius: 50%;
-    border: 1.5px solid #ccc;
-    background: #fff;
+    border: 1.5px solid #ccc; background: #fff;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: all 0.15s;
-    font-size: 12px; color: #ccc;
-    user-select: none;
+    font-size: 12px; color: #ccc; user-select: none;
   }
   .radio-dot-wrap input[type=radio]:checked ~ .dot-circle {
-    background: #378ADD;
-    border-color: #378ADD;
-    color: #fff;
+    background: #007AFF; border-color: #007AFF; color: #fff;
   }
+  .dot-circle:hover { border-color: #007AFF; background: #e5f0ff; color: #007AFF; }
   .dot-num { font-size: 11px; color: #888; }
-  .dot-circle:hover { border-color: #378ADD; background: #E6F1FB; color: #378ADD; }
+
   .section-label {
     font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
     color: #888; text-transform: uppercase;
     margin: 1.25rem 0 0.75rem;
-    border-top: 1px solid #ebebeb;
-    padding-top: 0.75rem;
+    border-top: 1px solid #ebebeb; padding-top: 0.75rem;
   }
   .btn {
     display: block; width: 100%; padding: 12px;
-    background: #fff;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 14px; font-weight: 500; cursor: pointer;
-    color: #1a1a1a; margin-top: 1.25rem;
-    transition: background 0.15s;
-    font-family: inherit;
+    background: #fff; border: 1px solid #ccc;
+    border-radius: 8px; font-size: 14px; font-weight: 500;
+    cursor: pointer; color: #1a1a1a; margin-top: 1.25rem;
+    transition: background 0.15s; font-family: inherit;
   }
   .btn:hover { background: #f5f5f0; }
-  .btn.primary { background: #378ADD; color: #fff; border-color: transparent; }
-  .btn.primary:hover { background: #185FA5; }
+  .btn.primary { background: #007AFF; color: #fff; border-color: transparent; }
+  .btn.primary:hover { background: #0062cc; }
   .condition-badge {
-    font-size: 11px; padding: 2px 8px;
-    border-radius: 6px;
-    background: #f5f5f0;
-    border: 1px solid #e0e0d8;
-    color: #666;
-    display: inline-block; margin-bottom: 0.75rem;
+    font-size: 11px; padding: 2px 8px; border-radius: 6px;
+    background: #f5f5f0; border: 1px solid #e0e0d8;
+    color: #666; display: inline-block; margin-bottom: 0.75rem;
   }
   .intro-text { font-size: 14px; color: #555; line-height: 1.7; margin-bottom: 1rem; }
   .result-card {
-    background: #f5f5f0;
-    border: 1px solid #e0e0d8;
-    border-radius: 12px;
-    padding: 1rem 1.25rem; margin: 0.75rem 0;
+    background: #f5f5f0; border: 1px solid #e0e0d8;
+    border-radius: 12px; padding: 1rem 1.25rem; margin: 0.75rem 0;
   }
   .result-row {
     display: flex; justify-content: space-between;
@@ -145,12 +232,10 @@
   .result-label { color: #666; }
   .result-val { font-weight: 500; color: #1a1a1a; }
   .bar-wrap { margin-top: 3px; height: 3px; background: #e0e0d8; border-radius: 2px; }
-  .bar-fill { height: 100%; border-radius: 2px; background: #378ADD; transition: width 0.6s ease; }
+  .bar-fill { height: 100%; border-radius: 2px; background: #007AFF; transition: width 0.6s ease; }
   .prediction-box {
-    margin-top: 1rem; padding: 0.875rem 1rem;
-    border-radius: 8px;
-    background: #f5f5f0;
-    border: 1px solid #e0e0d8;
+    margin-top: 1rem; padding: 0.875rem 1rem; border-radius: 8px;
+    background: #f5f5f0; border: 1px solid #e0e0d8;
     font-size: 13px; line-height: 1.7; color: #555;
   }
   .error-msg { font-size: 12px; color: #c0392b; margin-top: 0.5rem; display: none; }
@@ -172,35 +257,64 @@
   <div class="phase" id="phase-message">
     <div id="condition-display" class="condition-badge"></div>
     <p style="font-size: 13px; color: #888; margin-bottom: 0.5rem;">请仔细阅读以下短信：</p>
-    <div class="phone-frame">
-      <div class="phone-header">
-        <div class="avatar">SS</div>
-        <div>
-          <div class="contact-name">史密斯医生诊所</div>
-          <div class="contact-sub">今天 9:08</div>
+    <div class="ios-phone">
+      <div class="ios-status-bar">
+        <div class="ios-status-left">●●●○○ LTE</div>
+        <div style="font-size:11px;font-weight:600;">9:08 AM</div>
+        <div class="ios-status-right">▶ 🔋</div>
+      </div>
+      <div class="ios-nav">
+        <div class="ios-nav-back">Messages</div>
+        <div class="ios-nav-center">
+          <div class="ios-nav-avatar">SS</div>
+          <div class="ios-nav-name">Dr. Smith</div>
+        </div>
+        <div class="ios-nav-detail">Details</div>
+      </div>
+      <div class="ios-messages">
+        <div class="ios-msg-time">Today 9:08 AM</div>
+        <div class="ios-bubble-wrap">
+          <div class="ios-bubble-avatar">SS</div>
+          <div class="ios-bubble" id="msg-bubble-main"></div>
         </div>
       </div>
-      <div class="bubble-time">上午 9:08</div>
-      <div class="bubble" id="msg-bubble-main"></div>
+      <div class="ios-input-bar">
+        <div class="ios-camera-btn">📷</div>
+        <div class="ios-text-input">Text Message</div>
+        <div class="ios-send-btn">Send</div>
+      </div>
     </div>
     <button class="btn" onclick="goToSurvey()">我已读完，开始作答 →</button>
   </div>
 
   <div class="phase" id="phase-survey">
     <div id="condition-display-survey" class="condition-badge"></div>
-    <div class="reminder-label">
-      <i class="ti ti-message" aria-hidden="true" style="font-size:13px"></i>
-      你收到的短信（可随时回看）
-    </div>
-    <div class="phone-frame compact">
-      <div class="phone-header">
-        <div class="avatar">SS</div>
-        <div>
-          <div class="contact-name">史密斯医生诊所</div>
-          <div class="contact-sub">今天 9:08</div>
+    <div class="reminder-label">📱 你收到的短信（可随时回看）</div>
+    <div class="ios-phone compact">
+      <div class="ios-status-bar">
+        <div class="ios-status-left">●●●○○ LTE</div>
+        <div style="font-size:11px;font-weight:600;">9:08 AM</div>
+        <div class="ios-status-right">▶ 🔋</div>
+      </div>
+      <div class="ios-nav">
+        <div class="ios-nav-back">Messages</div>
+        <div class="ios-nav-center">
+          <div class="ios-nav-avatar">SS</div>
+          <div class="ios-nav-name">Dr. Smith</div>
+        </div>
+        <div class="ios-nav-detail">Details</div>
+      </div>
+      <div class="ios-messages" style="min-height:auto;">
+        <div class="ios-bubble-wrap">
+          <div class="ios-bubble-avatar">SS</div>
+          <div class="ios-bubble" id="msg-bubble-reminder"></div>
         </div>
       </div>
-      <div class="bubble" id="msg-bubble-reminder"></div>
+      <div class="ios-input-bar">
+        <div class="ios-camera-btn">📷</div>
+        <div class="ios-text-input">Text Message</div>
+        <div class="ios-send-btn">Send</div>
+      </div>
     </div>
 
     <p style="font-size: 13px; color: #888; margin-bottom: 0.5rem;">根据你看到的短信，回答以下问题（1=完全不，7=非常）：</p>
@@ -270,14 +384,27 @@ var conditions = [
   { lang: 'explicit', mediator: 'ease',        langLabel: '明确同意语言', medLabel: '感知便利性' },
 ];
 
+// Each message: { en: [...lines], keyEn: '...', keyZh: '...' }
 var presumedMsgs = [
-  '您好，这是关于您即将到来的预约提醒。\n\n您的流感疫苗名额已为您预留。\n\n祝好，\n史密斯医生',
-  '您好，这是关于您即将到来的预约提醒。\n\n您的流感疫苗已经备好，随时可以接种。\n\n祝好，\n史密斯医生',
+  {
+    keyEn: 'A flu shot has just been made available to you.',
+    keyZh: '您的流感疫苗名额已为您预留。'
+  },
+  {
+    keyEn: 'A flu shot is waiting for you.',
+    keyZh: '您的流感疫苗已经备好，随时可以接种。'
+  },
 ];
 
 var explicitMsgs = [
-  '您好，这是关于您即将到来的预约提醒。\n\n您可以选择是否在诊所接种流感疫苗。\n\n祝好，\n史密斯医生',
-  '您好，这是关于您即将到来的预约提醒。\n\n您可以决定是否在诊所接种流感疫苗。\n\n祝好，\n史密斯医生',
+  {
+    keyEn: 'You can choose to get a flu shot at the practice or not.',
+    keyZh: '您可以选择是否在诊所接种流感疫苗。'
+  },
+  {
+    keyEn: 'You can decide whether you want to get a flu shot at the practice or not.',
+    keyZh: '您可以决定是否在诊所接种流感疫苗。'
+  },
 ];
 
 var mediatorQuestions = {
@@ -302,7 +429,15 @@ var mediatorQuestions = {
 };
 
 var currentCondition = null;
-var currentMsg = '';
+var currentMsgData = null;
+
+function buildBubbleHTML(msgData) {
+  return '<div class="greeting">Good morning,</div>' +
+    '<div class="appt">This is a message about your upcoming appointment.</div>' +
+    '<div class="key-en">' + msgData.keyEn + '</div>' +
+    '<div class="zh"><span class="key-zh">' + msgData.keyZh + '</span></div>' +
+    '<div class="sign">Best regards,<br>Dr. Smith</div>';
+}
 
 function buildScale(containerId, name) {
   var wrap = document.getElementById(containerId);
@@ -326,14 +461,14 @@ function startExperiment() {
   var idx = Math.floor(Math.random() * 6);
   currentCondition = conditions[idx];
   var msgs = currentCondition.lang === 'presumed' ? presumedMsgs : explicitMsgs;
-  currentMsg = msgs[Math.floor(Math.random() * msgs.length)];
-  document.getElementById('msg-bubble-main').textContent = currentMsg;
+  currentMsgData = msgs[Math.floor(Math.random() * msgs.length)];
+  document.getElementById('msg-bubble-main').innerHTML = buildBubbleHTML(currentMsgData);
   document.getElementById('condition-display').textContent = '条件：' + currentCondition.langLabel + ' × ' + currentCondition.medLabel;
   showPhase('phase-message');
 }
 
 function goToSurvey() {
-  document.getElementById('msg-bubble-reminder').textContent = currentMsg;
+  document.getElementById('msg-bubble-reminder').innerHTML = buildBubbleHTML(currentMsgData);
   document.getElementById('condition-display-survey').textContent = '条件：' + currentCondition.langLabel + ' × ' + currentCondition.medLabel;
 
   var qs = mediatorQuestions[currentCondition.mediator];
@@ -364,11 +499,8 @@ function showResults() {
   document.getElementById('error-msg').style.display = 'none';
 
   var med1 = getRadioVal('med1');
-  var int1 = getRadioVal('int1');
-  var int2 = getRadioVal('int2');
-  var man1 = getRadioVal('man1');
-  var man2 = getRadioVal('man2');
-  var man3 = getRadioVal('man3');
+  var int1 = getRadioVal('int1'), int2 = getRadioVal('int2');
+  var man1 = getRadioVal('man1'), man2 = getRadioVal('man2'), man3 = getRadioVal('man3');
 
   var medScore = med1.toFixed(1);
   var intentScore = ((int1 + int2) / 2).toFixed(1);
